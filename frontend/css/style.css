@@ -1,0 +1,114 @@
+:root {
+  --bbsr-primary: #c85a32;
+  --bbsr-primary-dark: #a64623;
+  --bbsr-secondary: #1f5c4d;
+  --bbsr-bg: #faf8f5;
+  --bbsr-surface: #ffffff;
+  --bbsr-text: #1e242b;
+  --bbsr-muted: #5c6672;
+  --bbsr-border: #e6e1d8;
+  --bbsr-radius: 14px;
+}
+
+body {
+  background-color: var(--bbsr-bg);
+  color: var(--bbsr-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+}
+
+.navbar-bbsr {
+  background-color: var(--bbsr-surface);
+  border-bottom: 1px solid var(--bbsr-border);
+}
+
+.brand-accent {
+  color: var(--bbsr-primary);
+}
+
+.hero-banner {
+  background: linear-gradient(135deg, #1f5c4d 0%, #153e34 100%);
+  color: #ffffff;
+  border-radius: var(--bbsr-radius);
+}
+
+.btn-bbsr {
+  background-color: var(--bbsr-primary);
+  border-color: var(--bbsr-primary);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.btn-bbsr:hover,
+.btn-bbsr:focus {
+  background-color: var(--bbsr-primary-dark);
+  border-color: var(--bbsr-primary-dark);
+  color: #ffffff;
+}
+
+.category-chip {
+  border: 1px solid var(--bbsr-border);
+  background-color: var(--bbsr-surface);
+  color: var(--bbsr-text);
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.category-chip:hover {
+  border-color: var(--bbsr-primary);
+  color: var(--bbsr-primary);
+}
+
+.category-chip.active {
+  background-color: var(--bbsr-primary);
+  border-color: var(--bbsr-primary);
+  color: #ffffff;
+}
+
+.venue-card {
+  background-color: var(--bbsr-surface);
+  border: 1px solid var(--bbsr-border);
+  border-radius: var(--bbsr-radius);
+  overflow: hidden;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  height: 100%;
+}
+
+.venue-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(30, 36, 43, 0.08);
+}
+
+.venue-card-img {
+  height: 185px;
+  width: 100%;
+  object-fit: cover;
+  background-color: #ece6dc;
+}
+
+.venue-fallback-banner {
+  height: 185px;
+  background: linear-gradient(135deg, #efe9df 0%, #dfd6c7 100%);
+  color: var(--bbsr-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #ece7df 25%, #f5f2ec 50%, #ece7df 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s infinite ease-in-out;
+  border-radius: 8px;
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

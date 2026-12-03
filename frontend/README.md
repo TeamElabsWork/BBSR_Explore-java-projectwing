@@ -1,59 +1,21 @@
 # Frontend — BBSR-explore
 
-This directory will contain the **frontend** of **BBSR-explore**.
+Frontend web interface for **BBSR-explore**, a city discovery and outing planner for Bhubaneswar, Odisha.
 
-> **Status: Not yet implemented.** No HTML pages, CSS files, JavaScript files, or assets exist here yet. This document describes the planned frontend structure.
+## Current Status
+- **Implemented (Issues #14 & #15):** Responsive Bootstrap 5 layout, custom theme, category chips, keyword search, multi-criteria filtering, Trending/Hidden Gems views, quick-view venue details modal, and local favorites persistence.
+- **Planned:** Full venue detail and comparison page (Issue #16), authentication and user dashboard (Issue #17), and smart exploration / AI chatbot / itinerary planner UI (Issue #18).
 
----
-
-## Planned Technology
-
-| Technology | Role |
-|---|---|
-| HTML5 | Semantic page structure |
-| CSS3 | Custom styling and layout |
-| Bootstrap 5 | Responsive UI components, grid system, and utilities |
-| JavaScript | Client-side interactivity and REST API calls |
-| Maps SDK (TBD) | Interactive maps and routing display (Google Maps or Mapbox) |
-
----
-
-## Planned Responsibilities
-
-The frontend will be responsible for:
-
-- Rendering the landing page, Bhubaneswar venue discovery cards, search, and multi-criteria filters.
-- Displaying venue detail pages (images, reviews, ratings, directions) and side-by-side place comparisons.
-- Providing user registration, login, profile, preference settings, and favorites dashboards.
-- Rendering smart exploration interfaces: personalized recommendation results, AI exploration assistant chatbot, and the Plan My Day / Group Outing itinerary planner (with loading, empty, and error states).
-- Providing administrative venue management and moderation interfaces.
-- Communicating with the Spring Boot backend over REST APIs.
-
----
-
-## Prerequisites (for when implementation begins)
-
-The initial frontend is planned using **HTML5, CSS3, Bootstrap 5, and JavaScript** — no Node.js build pipeline is required initially. If a bundler is introduced later, Node.js requirements will be documented here.
-
----
-
-## Getting Started (future)
-
-Local serving instructions will be added once `index.html` and core UI components are created under Module 5.
-
----
-
-## Structure (planned)
-
-```
+## Directory Structure
+```text
 frontend/
-├── index.html
+├── index.html          # Landing page, search bar, filters, and venue discovery grid
+├── README.md           # Frontend setup and architecture documentation
 ├── css/
-│   └── style.css
+│   └── style.css       # Custom theme variables, cards, chips, and skeleton animations
 ├── js/
-│   └── main.js
-└── assets/
-    └── (images and static resources)
-```
-
-This structure has not been created yet.
+│   ├── mock-data.js    # Sample Bhubaneswar venues and the 9 official categories
+│   ├── ui.js           # Shared UI helpers (XSS escaping, skeletons, empty/error states, toasts)
+│   ├── api.js          # REST API client wrapper (/api/v1/*) with mock-mode toggle
+│   └── main.js         # Discovery page controller and event handlers
+└── assets/             # Static images and local icons
