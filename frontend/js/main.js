@@ -1,5 +1,5 @@
 /**
- * Main controller for BBSR-explore Landing & Discovery Page (Issues #16, #17 & #18).
+ * Main controller for BBSR-explore Landing & Discovery Page (Issues #16, #17, #18 & #19).
  */
 document.addEventListener("DOMContentLoaded", () => {
   const state = {
@@ -25,6 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const resultsCountBadge = document.getElementById("resultsCountBadge");
   const savedCountBadge = document.getElementById("savedCountBadge");
   const navCompareCount = document.getElementById("navCompareCount");
+  const navAuthBtn = document.getElementById("navAuthBtn");
 
   const searchForm = document.getElementById("searchForm");
   const keywordInput = document.getElementById("keywordInput");
@@ -37,7 +38,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const navTrendingBtn = document.getElementById("navTrendingBtn");
   const navHiddenGemsBtn = document.getElementById("navHiddenGemsBtn");
-  const loginPlaceholderBtn = document.getElementById("loginPlaceholderBtn");
 
   function formatBudget(min, max) {
     if (min === 0 && max === 0) return "Free Entry";
@@ -52,6 +52,39 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateCompareBadge() {
     if (navCompareCount && typeof CompareStore !== "undefined") {
       navCompareCount.textContent = String(CompareStore.getIds().length);
+    }
+  }
+
+  function syncAuthNavAndPreferences(applyDefaults = false) {
+    if (typeof AuthStore === "undefined") return;
+    const user = AuthStore.getCurrentUser();
+
+    if (navAuthBtn) {
+      if (user) {
+        const firstName = user.name.split(" ")[0] || "Dashboard";
+        navAuthBtn.textContent = `Hi, ${firstName} • Dashboard`;
+        navAuthBtn.href = "dashboard.html";
+        navAuthBtn.className = "btn btn-dark btn-sm";
+      } else {
+        navAuthBtn.textContent = "Sign In";
+        navAuthBtn.href = "auth.html";
+        navAuthBtn.className = "btn btn-outline-secondary btn-sm";
+      }
+    }
+
+    if (applyDefaults && user && user.preferences) {
+      if (user.preferences.maxBudget) {
+        state.maxBudget = user.preferences.maxBudget;
+        budgetFilter.value = user.preferences.maxBudget;
+      }
+      if (user.preferences.preferredMood) {
+        state.mood = user.preferences.preferredMood;
+        moodFilter.value = user.preferences.preferredMood;
+      }
+      if (user.preferences.maxDistance) {
+        state.maxDistance = user.preferences.maxDistance;
+        distanceFilter.value = user.preferences.maxDistance;
+      }
     }
   }
 
@@ -344,10 +377,6 @@ document.addEventListener("DOMContentLoaded", () => {
     loadVenues();
   });
 
-  loginPlaceholderBtn.addEventListener("click", () => {
-    UI.showToast("Authentication & User Dashboard will be added in Issue #19.", "primary");
-  });
-
   venuesGrid.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-action]");
     if (!btn) return;
@@ -387,6 +416,7 @@ document.addEventListener("DOMContentLoaded", () => {
     state.favorites = new Set(JSON.parse(localStorage.getItem("bbsr_favorites") || "[]"));
     updateSavedBadge();
     updateCompareBadge();
+    syncAuthNavAndPreferences(false);
     if (currentPlaces.length) {
       renderVenueCards(currentPlaces);
     }
@@ -395,6 +425,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Initial Load
   updateSavedBadge();
   updateCompareBadge();
+  syncAuthNavAndPreferences(true);
   initCategories();
   loadVenues();
 });

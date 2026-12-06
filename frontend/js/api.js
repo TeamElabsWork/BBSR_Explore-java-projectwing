@@ -192,3 +192,169 @@ const CompareStore = {
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify([]));
   }
 };
+
+const AuthStore = {
+  USERS_KEY: "bbsr_users",
+  SESSION_KEY: "bbsr_current_user",
+
+  _getUsers() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(this.USERS_KEY) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
+    }
+  },
+
+  _saveUsers(users) {
+    localStorage.setItem(this.USERS_KEY, JSON.stringify(users));
+  },
+
+  getCurrentUser() {
+    try {
+      return JSON.parse(localStorage.getItem(this.SESSION_KEY) || "null");
+    } catch {
+      return null;
+    }
+  },
+
+  isLoggedIn() {
+    return this.getCurrentUser() !== null;
+  },
+
+  register({ name, email, password, homeArea }) {
+    const cleanName = String(name || "").trim();
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanPassword = String(password || "");
+    const cleanArea = String(homeArea || "Patia / KIIT Square").trim();
+
+    if (cleanName.length < 2) {
+      throw new Error("Please enter your full name (at least 2 characters).");
+    }
+    if (!cleanEmail.includes("@") || !cleanEmail.includes(".")) {
+      throw new Error("Please enter a valid email address.");
+    }
+    if (cleanPassword.length < 6) {
+      throw new Error("Password must be at least 6 characters long.");
+    }
+
+    const users = this._getUsers();
+    if (users.some((u) => u.email === cleanEmail)) {
+      throw new Error("An account with this email already exists. Please sign in.");
+    }
+
+    const newUser = {
+      id: Date.now(),
+      name: cleanName,
+      email: cleanEmail,
+      password: cleanPassword,
+      homeArea: cleanArea,
+      joinedAt: new Date().toISOString().split("T")[0],
+      preferences: {
+        maxBudget: "",
+        preferredMood: "",
+        maxDistance: ""
+      }
+    };
+
+    users.push(newUser);
+    this._saveUsers(users);
+
+    const { password: _, ...safeSessionUser } = newUser;
+    localStorage.setItem(this.SESSION_KEY, JSON.stringify(safeSessionUser));
+    return safeSessionUser;
+  },
+
+  login({ email, password }) {
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanPassword = String(password || "");
+
+    if (!cleanEmail || !cleanPassword) {
+      throw new Error("Please enter both email and password.");
+    }
+
+    const users = this._getUsers();
+    const matched = users.find((u) => u.email === cleanEmail && u.password === cleanPassword);
+
+    if (!matched) {
+      throw new Error("Invalid email or password. Try again or create a new account.");
+    }
+
+    const { password: _, ...safeSessionUser } = matched;
+    localStorage.setItem(this.SESSION_KEY, JSON.stringify(safeSessionUser));
+    return safeSessionUser;
+  },
+
+  loginAsDemo() {
+    const demoAccount = {
+      id: 9001,
+      name: "Bhubaneswar Explorer",
+      email: "explorer@bbsr.in",
+      homeArea: "Patia / KIIT Square",
+      joinedAt: "2026-12-01",
+      preferences: {
+        maxBudget: "300",
+        preferredMood: "peaceful",
+        maxDistance: "5"
+      }
+    };
+    localStorage.setItem(this.SESSION_KEY, JSON.stringify(demoAccount));
+    return demoAccount;
+  },
+
+  updatePreferences(preferences) {
+    const current = this.getCurrentUser();
+    if (!current) throw new Error("You must be signed in to save preferences.");
+
+    const updatedUser = {
+      ...current,
+      preferences: {
+        maxBudget: preferences.maxBudget || "",
+        preferredMood: preferences.preferredMood || "",
+        maxDistance: preferences.maxDistance || ""
+      }
+    };
+
+    localStorage.setItem(this.SESSION_KEY, JSON.stringify(updatedUser));
+
+    const users = this._getUsers();
+    const idx = users.findIndex((u) => u.email === current.email);
+    if (idx !== -1) {
+      users[idx] = { ...users[idx], preferences: updatedUser.preferences };
+      this._saveUsers(users);
+    }
+
+    return updatedUser;
+  },
+
+  updateProfile({ name, homeArea }) {
+    const current = this.getCurrentUser();
+    if (!current) throw new Error("You must be signed in to update your profile.");
+
+    const cleanName = String(name || "").trim();
+    if (cleanName.length < 2) {
+      throw new Error("Name must be at least 2 characters.");
+    }
+
+    const updatedUser = {
+      ...current,
+      name: cleanName,
+      homeArea: String(homeArea || current.homeArea).trim()
+    };
+
+    localStorage.setItem(this.SESSION_KEY, JSON.stringify(updatedUser));
+
+    const users = this._getUsers();
+    const idx = users.findIndex((u) => u.email === current.email);
+    if (idx !== -1) {
+      users[idx] = { ...users[idx], name: updatedUser.name, homeArea: updatedUser.homeArea };
+      this._saveUsers(users);
+    }
+
+    return updatedUser;
+  },
+
+  logout() {
+    localStorage.removeItem(this.SESSION_KEY);
+  }
+};
