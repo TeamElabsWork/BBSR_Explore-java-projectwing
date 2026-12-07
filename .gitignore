@@ -107,3 +107,11 @@ coverage/
 *.bak
 *.swp
 *~
+
+# Maven Wrapper files must be committed
+!mvnw
+!mvnw.cmd
+!.mvn/wrapper/maven-wrapper.jar
+
+# Allow the example environment template
+!.env.example
