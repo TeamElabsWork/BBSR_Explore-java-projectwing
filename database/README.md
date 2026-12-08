@@ -1,61 +1,30 @@
 # Database — BBSR-explore
 
-This directory will contain **SQL schema migrations, seed data, and database documentation** for **BBSR-explore**.
+This directory contains **MySQL schema definitions, seed scripts, and verification queries** for **BBSR-explore**.
 
-> **Status: Not yet implemented.** No schema files, migration scripts, or seed data exist here yet. This document describes the planned database setup.
+> **Status:** Initial 11-table MySQL schema (`schema.sql`), role seed (`seed.sql`), and verification queries (`test_queries.sql`) are in place. Versioned migrations (Flyway/Liquibase) and full Bhubaneswar venue seed data are planned under Issues #7 and #8.
 
 ---
 
-## Planned Technology
+## Documentation
 
-| Technology | Role |
+- [Entity-Relationship Diagram](../docs/er-diagram.md)
+- [Database Schema Specification](../docs/schema-specification.md)
+
+---
+
+## Files
+
+| File | Purpose |
 |---|---|
-| MySQL | Primary relational database for all application data |
-| Spring Data JPA / Hibernate | ORM layer mapping Java entities to MySQL tables |
-| Versioned Migrations (e.g., Flyway or Liquibase) | Reproducible schema versioning (tool to be finalized in Module 2) |
+| `schema.sql` | Creates the `bbsr_explore` database, all 11 core tables, constraints, and indexes |
+| `seed.sql` | Seeds default `ADMIN` and `USER` roles (venue/category seed data pending Issue #8) |
+| `test_queries.sql` | Verification queries for table structures, joins, and budget filtering |
 
 ---
 
-## Planned Data Model (high-level)
-
-The following core entities are planned for Bhubaneswar city exploration, recommendations, and itineraries:
-
-| Entity | Description |
-|---|---|
-| `User` | Registered users (students, tourists, residents, professionals, admins) |
-| `Role` | Access control roles (`USER`, `ADMIN`) |
-| `Place` | Bhubaneswar venues, coordinates, price ranges, opening hours, amenities, accessibility |
-| `Category` | Venue categories (cafés, street food, parks, temples/heritage, study spaces, etc.) |
-| `PlaceImage` | Venue images and licensing/attribution metadata |
-| `Review` | User-submitted reviews, star ratings, and moderation flags |
-| `Favorite` | User-saved places |
-| `UserPreference` | Budget, distance, mood, and category preferences per user |
-| `RecommendationInteraction` | Privacy-conscious tracking of accepted/rejected recommendations |
-| `Itinerary` | Saved or shared multi-stop outing plans |
-| `ItineraryStop` | Ordered stops within an itinerary with durations and estimated expenses |
-
----
-
-## Prerequisites (for when implementation begins)
+## Prerequisites
 
 - **MySQL Server** — A locally running instance.
 - **A MySQL client** — MySQL Workbench, DBeaver, or the `mysql` CLI.
-- Local database credentials configured via gitignored environment/properties files.
-
----
-
-## Getting Started (future)
-
-Schema creation, migration execution, and Bhubaneswar venue seed instructions will be added here once Module 2 is implemented.
-
----
-
-## Structure (planned)
-
-```
-database/
-├── migrations/     ← Versioned SQL schema migration scripts
-└── seeds/          ← Verified Bhubaneswar venue development seed data
-```
-
-This structure has not been created yet.
+- Local database credentials configured via gitignored environment/properties files (`backend/.env.example`).

@@ -99,6 +99,7 @@ Follow this application flow:
 `Controller → Service → Repository`
 
 Controllers handle HTTP requests, services implement business logic, and repositories handle persistence.
+
 ## 8. API Documentation (Swagger / OpenAPI)
 
 Springdoc OpenAPI is used to generate interactive API documentation.

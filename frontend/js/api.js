@@ -16,7 +16,14 @@ const ApiClient = {
       ...options
     });
     if (!response.ok) {
-      throw new Error(`API Error (${response.status}): ${response.statusText}`);
+      let message = `API Error (${response.status}): ${response.statusText}`;
+      try {
+        const errBody = await response.json();
+        if (errBody && errBody.message) message = errBody.message;
+      } catch {
+        // Fallback to HTTP status message
+      }
+      throw new Error(message);
     }
     return response.json();
   },
@@ -39,7 +46,14 @@ const ApiClient = {
     if (!this.USE_MOCK_API) {
       const params = new URLSearchParams();
       Object.entries(filters).forEach(([key, val]) => {
-        if (val !== "" && val !== null && val !== undefined && val !== false) {
+        if (
+          val !== "" &&
+          val !== null &&
+          val !== undefined &&
+          val !== false &&
+          !(val instanceof Set) &&
+          !(key === "category" && val === "ALL")
+        ) {
           params.append(key, val);
         }
       });
