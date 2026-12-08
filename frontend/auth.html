@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In or Register — BBSR-explore</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏛️</text></svg>" />
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-bbsr sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold fs-4" href="index.html">
+        <span class="brand-accent">BBSR</span>-explore
+      </a>
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#authNav"
+        aria-controls="authNav"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="authNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <li class="nav-item">
+            <a class="nav-link" href="index.html">Discover</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="compare.html">
+              Compare <span class="badge text-bg-secondary ms-1" id="navCompareCount">0</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container py-5">
+    <div class="mx-auto" style="max-width: 480px;">
+      <div class="mb-3">
+        <a href="index.html" class="btn btn-outline-secondary btn-sm">← Back to Discover</a>
+      </div>
+
+      <div class="bg-white border rounded-4 p-4 p-md-5 shadow-sm">
+        <div class="text-center mb-4">
+          <span class="badge bg-light text-dark border mb-2">Temple City Outing Planner</span>
+          <h1 class="h4 fw-bold mb-1">Welcome to BBSR-explore</h1>
+          <p class="text-muted small mb-0">Sign in to sync your saved spots and outing preferences.</p>
+        </div>
+
+        <!-- Mode Switcher -->
+        <div class="nav nav-pills nav-fill bg-light p-1 rounded-3 mb-4" role="tablist">
+          <button
+            type="button"
+            class="nav-link active fw-semibold"
+            id="showLoginTabBtn"
+            role="tab"
+            aria-selected="true"
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            class="nav-link fw-semibold"
+            id="showRegisterTabBtn"
+            role="tab"
+            aria-selected="false"
+          >
+            Create Account
+          </button>
+        </div>
+
+        <!-- Validation / Auth Error Alert -->
+        <div id="authErrorAlert" class="alert alert-danger d-none small py-2" role="alert"></div>
+
+        <!-- Sign In Form -->
+        <form id="loginForm" novalidate>
+          <div class="mb-3">
+            <label for="loginEmail" class="form-label small fw-semibold">Email Address</label>
+            <input
+              type="email"
+              class="form-control"
+              id="loginEmail"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label for="loginPassword" class="form-label small fw-semibold">Password</label>
+            <input
+              type="password"
+              class="form-control"
+              id="loginPassword"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn-bbsr w-100 mb-3">Sign In</button>
+        </form>
+
+        <!-- Create Account Form -->
+        <form id="registerForm" class="d-none" novalidate>
+          <div class="mb-3">
+            <label for="registerName" class="form-label small fw-semibold">Full Name</label>
+            <input
+              type="text"
+              class="form-control"
+              id="registerName"
+              placeholder="e.g., Satyam Kumar"
+              maxlength="60"
+              autocomplete="name"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label for="registerEmail" class="form-label small fw-semibold">Email Address</label>
+            <input
+              type="email"
+              class="form-control"
+              id="registerEmail"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label for="registerPassword" class="form-label small fw-semibold">Password</label>
+            <input
+              type="password"
+              class="form-control"
+              id="registerPassword"
+              placeholder="Minimum 6 characters"
+              minlength="6"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label for="registerArea" class="form-label small fw-semibold">Starting Area in Bhubaneswar</label>
+            <select class="form-select" id="registerArea">
+              <option value="Patia / KIIT Square" selected>Patia / KIIT Square</option>
+              <option value="Chandrasekharpur">Chandrasekharpur</option>
+              <option value="Jaydev Vihar">Jaydev Vihar</option>
+              <option value="Saheed Nagar">Saheed Nagar</option>
+              <option value="Old Town / Lingaraj">Old Town / Lingaraj</option>
+              <option value="Khandagiri / Baramunda">Khandagiri / Baramunda</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-bbsr w-100 mb-3">Create Account</button>
+        </form>
+
+        <!-- Quick Demo Login -->
+        <div class="border-top pt-3 text-center">
+          <p class="text-muted small mb-2">Want to preview the dashboard immediately?</p>
+          <button type="button" class="btn btn-outline-dark btn-sm w-100" id="demoLoginBtn">
+            Continue with Demo Explorer Account
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"
+  ></script>
+  <script src="js/mock-data.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

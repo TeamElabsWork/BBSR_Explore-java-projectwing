@@ -1,5 +1,5 @@
 /**
- * Main controller for BBSR-explore Landing & Discovery Page (Issues #14 & #15).
+ * Main controller for BBSR-explore Landing & Discovery Page (Issues #16, #17, #18 & #19).
  */
 document.addEventListener("DOMContentLoaded", () => {
   const state = {
@@ -15,6 +15,8 @@ document.addEventListener("DOMContentLoaded", () => {
     favorites: new Set(JSON.parse(localStorage.getItem("bbsr_favorites") || "[]"))
   };
 
+  let currentPlaces = [];
+
   // DOM Elements
   const categoryContainer = document.getElementById("categoryChipsContainer");
   const venuesGrid = document.getElementById("venuesGrid");
@@ -22,6 +24,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const resultsSubtext = document.getElementById("resultsSubtext");
   const resultsCountBadge = document.getElementById("resultsCountBadge");
   const savedCountBadge = document.getElementById("savedCountBadge");
+  const navCompareCount = document.getElementById("navCompareCount");
+  const navAuthBtn = document.getElementById("navAuthBtn");
 
   const searchForm = document.getElementById("searchForm");
   const keywordInput = document.getElementById("keywordInput");
@@ -34,7 +38,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const navTrendingBtn = document.getElementById("navTrendingBtn");
   const navHiddenGemsBtn = document.getElementById("navHiddenGemsBtn");
-  const loginPlaceholderBtn = document.getElementById("loginPlaceholderBtn");
 
   function formatBudget(min, max) {
     if (min === 0 && max === 0) return "Free Entry";
@@ -44,6 +47,45 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function updateSavedBadge() {
     savedCountBadge.textContent = `Saved: ${state.favorites.size}`;
+  }
+
+  function updateCompareBadge() {
+    if (navCompareCount && typeof CompareStore !== "undefined") {
+      navCompareCount.textContent = String(CompareStore.getIds().length);
+    }
+  }
+
+  function syncAuthNavAndPreferences(applyDefaults = false) {
+    if (typeof AuthStore === "undefined") return;
+    const user = AuthStore.getCurrentUser();
+
+    if (navAuthBtn) {
+      if (user) {
+        const firstName = user.name.split(" ")[0] || "Dashboard";
+        navAuthBtn.textContent = `Hi, ${firstName} • Dashboard`;
+        navAuthBtn.href = "dashboard.html";
+        navAuthBtn.className = "btn btn-dark btn-sm";
+      } else {
+        navAuthBtn.textContent = "Sign In";
+        navAuthBtn.href = "auth.html";
+        navAuthBtn.className = "btn btn-outline-secondary btn-sm";
+      }
+    }
+
+    if (applyDefaults && user && user.preferences) {
+      if (user.preferences.maxBudget) {
+        state.maxBudget = user.preferences.maxBudget;
+        budgetFilter.value = user.preferences.maxBudget;
+      }
+      if (user.preferences.preferredMood) {
+        state.mood = user.preferences.preferredMood;
+        moodFilter.value = user.preferences.preferredMood;
+      }
+      if (user.preferences.maxDistance) {
+        state.maxDistance = user.preferences.maxDistance;
+        distanceFilter.value = user.preferences.maxDistance;
+      }
+    }
   }
 
   function saveFavoritesToStorage() {
@@ -85,6 +127,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderVenueCards(places) {
+    currentPlaces = places;
     resultsCountBadge.textContent = `${places.length} ${places.length === 1 ? "place" : "places"}`;
 
     if (!places.length) {
@@ -100,6 +143,8 @@ document.addEventListener("DOMContentLoaded", () => {
     venuesGrid.innerHTML = places
       .map((place) => {
         const isFav = state.favorites.has(place.id);
+        const isCompared = typeof CompareStore !== "undefined" && CompareStore.has(place.id);
+
         const mediaHtml = place.imageUrl
           ? `<img src="${UI.escapeHtml(place.imageUrl)}" alt="${UI.escapeHtml(place.name)}" class="venue-card-img" loading="lazy" />`
           : `<div class="venue-fallback-banner">
@@ -115,7 +160,9 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="col-md-6 col-lg-4">
             <article class="venue-card d-flex flex-column">
               <div class="position-relative">
-                ${mediaHtml}
+                <a href="place.html?id=${place.id}" class="text-decoration-none">
+                  ${mediaHtml}
+                </a>
                 <div class="position-absolute top-0 start-0 p-2 d-flex gap-1 flex-wrap">
                   ${badges.join("")}
                 </div>
@@ -127,7 +174,11 @@ document.addEventListener("DOMContentLoaded", () => {
                   <span class="badge text-bg-light border text-dark">★ ${UI.escapeHtml(place.rating)} (${UI.escapeHtml(place.reviewCount)})</span>
                 </div>
 
-                <h3 class="h5 fw-bold mb-1">${UI.escapeHtml(place.name)}</h3>
+                <h3 class="h5 fw-bold mb-1">
+                  <a href="place.html?id=${place.id}" class="text-decoration-none text-dark">
+                    ${UI.escapeHtml(place.name)}
+                  </a>
+                </h3>
                 <p class="small text-muted mb-2">${UI.escapeHtml(place.area)}</p>
                 <p class="small mb-3 flex-grow-1">${UI.escapeHtml(place.description)}</p>
 
@@ -138,13 +189,30 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
 
                 <div class="d-flex gap-2">
-                  <button
-                    type="button"
+                  <a
+                    href="place.html?id=${place.id}"
                     class="btn btn-bbsr btn-sm flex-grow-1"
-                    data-action="details"
-                    data-id="${place.id}"
                   >
                     View Details
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary btn-sm"
+                    data-action="quickview"
+                    data-id="${place.id}"
+                    title="Quick Preview"
+                  >
+                    Quick View
+                  </button>
+                  <button
+                    type="button"
+                    class="btn ${isCompared ? "btn-dark" : "btn-outline-dark"} btn-sm"
+                    data-action="compare"
+                    data-id="${place.id}"
+                    aria-label="${isCompared ? "Remove from comparison" : "Add to comparison"}"
+                    title="${isCompared ? "In Compare" : "Add to Compare"}"
+                  >
+                    ${isCompared ? "✓" : "⚖"}
                   </button>
                   <button
                     type="button"
@@ -152,8 +220,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     data-action="favorite"
                     data-id="${place.id}"
                     aria-label="${isFav ? "Remove from favorites" : "Save to favorites"}"
+                    title="${isFav ? "Saved" : "Save"}"
                   >
-                    ${isFav ? "♥ Saved" : "♡ Save"}
+                    ${isFav ? "♥" : "♡"}
                   </button>
                 </div>
               </div>
@@ -183,8 +252,13 @@ document.addEventListener("DOMContentLoaded", () => {
   async function openVenueModal(placeId) {
     const modalTitle = document.getElementById("modalVenueTitle");
     const modalBody = document.getElementById("modalVenueBody");
+    const modalFullDetailsLink = document.getElementById("modalFullDetailsLink");
+
     modalTitle.textContent = "Loading...";
     modalBody.innerHTML = `<p class="text-muted mb-0">Fetching venue details...</p>`;
+    if (modalFullDetailsLink) {
+      modalFullDetailsLink.href = `place.html?id=${placeId}`;
+    }
 
     const modalEl = document.getElementById("venueDetailModal");
     const modal = window.bootstrap.Modal.getOrCreateInstance(modalEl);
@@ -303,10 +377,6 @@ document.addEventListener("DOMContentLoaded", () => {
     loadVenues();
   });
 
-  loginPlaceholderBtn.addEventListener("click", () => {
-    UI.showToast("Authentication UI will be added in Issue #17.", "primary");
-  });
-
   venuesGrid.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-action]");
     if (!btn) return;
@@ -314,8 +384,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const action = btn.dataset.action;
     const placeId = Number(btn.dataset.id);
 
-    if (action === "details") {
+    if (action === "quickview") {
       openVenueModal(placeId);
+    } else if (action === "compare") {
+      const result = CompareStore.toggle(placeId);
+      if (result.limitReached) {
+        UI.showToast("You can compare up to 4 venues at once.", "warning");
+        return;
+      }
+      updateCompareBadge();
+      renderVenueCards(currentPlaces);
+      UI.showToast(
+        result.added
+          ? `Added to comparison (${result.ids.length}/4). Click Compare in the navbar to view.`
+          : "Removed from comparison."
+      );
     } else if (action === "favorite") {
       if (state.favorites.has(placeId)) {
         state.favorites.delete(placeId);
@@ -325,12 +408,24 @@ document.addEventListener("DOMContentLoaded", () => {
         UI.showToast("Saved to your Bhubaneswar list!", "success");
       }
       saveFavoritesToStorage();
-      loadVenues();
+      renderVenueCards(currentPlaces);
+    }
+  });
+
+  window.addEventListener("pageshow", () => {
+    state.favorites = new Set(JSON.parse(localStorage.getItem("bbsr_favorites") || "[]"));
+    updateSavedBadge();
+    updateCompareBadge();
+    syncAuthNavAndPreferences(false);
+    if (currentPlaces.length) {
+      renderVenueCards(currentPlaces);
     }
   });
 
   // Initial Load
   updateSavedBadge();
+  updateCompareBadge();
+  syncAuthNavAndPreferences(true);
   initCategories();
   loadVenues();
 });
