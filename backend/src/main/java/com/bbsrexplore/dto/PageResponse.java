@@ -1,4 +1,3 @@
-
 package com.bbsrexplore.dto;
 
 import java.util.List;

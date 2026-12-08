@@ -1,4 +1,3 @@
-
 package com.bbsrexplore.exception;
 
 import com.bbsrexplore.dto.ErrorResponse;
@@ -23,7 +22,7 @@ public class GlobalExceptionHandler {
         Map<String, String> errors = new LinkedHashMap<>();
 
         ex.getBindingResult().getFieldErrors()
-                .forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
+                .forEach(error -> errors.putIfAbsent(error.getField(), error.getDefaultMessage()));
 
         ErrorResponse errorResponse = new ErrorResponse(
                 "Validation failed",

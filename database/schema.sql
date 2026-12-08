@@ -1,4 +1,5 @@
-CREATE DATABASE IF NOT EXISTS bbsr_explore;USE bbsr_explore;
+CREATE DATABASE IF NOT EXISTS bbsr_explore;
+USE bbsr_explore;
 -- ROLES TABLE
 CREATE TABLE roles (
     role_id INT PRIMARY KEY AUTO_INCREMENT,
