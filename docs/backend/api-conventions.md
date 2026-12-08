@@ -99,3 +99,15 @@ Follow this application flow:
 `Controller → Service → Repository`
 
 Controllers handle HTTP requests, services implement business logic, and repositories handle persistence.
+## 8. API Documentation (Swagger / OpenAPI)
+
+Springdoc OpenAPI is used to generate interactive API documentation.
+
+When the backend is running with the `dev` profile:
+
+- Swagger UI: http://localhost:8080/swagger-ui/index.html
+- OpenAPI JSON: http://localhost:8080/v3/api-docs
+
+Swagger documentation endpoints are publicly accessible. Other API endpoints remain protected by Spring Security.
+
+Use Swagger UI to inspect available endpoints, request/response schemas, and API documentation.
