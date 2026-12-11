@@ -9,6 +9,15 @@ const UI = {
       .replace(/'/g, "&#39;");
   },
 
+  safeImageUrl(url) {
+    if (!url || typeof url !== "string") return "";
+    const trimmed = url.trim();
+    if (/^(https?:\/\/|\/|\.\.?\/)/i.test(trimmed)) {
+      return trimmed;
+    }
+    return "";
+  },
+
   renderSkeletonCards(container, count = 6) {
     if (!container) return;
     let html = "";

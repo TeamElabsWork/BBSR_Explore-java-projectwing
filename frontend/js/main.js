@@ -15,6 +15,8 @@ document.addEventListener("DOMContentLoaded", () => {
     favorites: new Set(JSON.parse(localStorage.getItem("bbsr_favorites") || "[]"))
   };
 
+  let currentPlaces = [];
+
   // DOM Elements
   const categoryContainer = document.getElementById("categoryChipsContainer");
   const venuesGrid = document.getElementById("venuesGrid");
@@ -85,6 +87,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderVenueCards(places) {
+    currentPlaces = places;
     resultsCountBadge.textContent = `${places.length} ${places.length === 1 ? "place" : "places"}`;
 
     if (!places.length) {
@@ -100,8 +103,9 @@ document.addEventListener("DOMContentLoaded", () => {
     venuesGrid.innerHTML = places
       .map((place) => {
         const isFav = state.favorites.has(place.id);
-        const mediaHtml = place.imageUrl
-          ? `<img src="${UI.escapeHtml(place.imageUrl)}" alt="${UI.escapeHtml(place.name)}" class="venue-card-img" loading="lazy" />`
+        const safeImg = UI.safeImageUrl(place.imageUrl);
+        const mediaHtml = safeImg
+          ? `<img src="${UI.escapeHtml(safeImg)}" alt="${UI.escapeHtml(place.name)}" class="venue-card-img" loading="lazy" />`
           : `<div class="venue-fallback-banner">
                <span class="fw-semibold">${UI.escapeHtml(place.category)}</span>
                <span class="small">Photo coming soon</span>
@@ -304,7 +308,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   loginPlaceholderBtn.addEventListener("click", () => {
-    UI.showToast("Authentication UI will be added in Issue #17.", "primary");
+    UI.showToast("Authentication & User Dashboard will be added in Issue #19.", "primary");
   });
 
   venuesGrid.addEventListener("click", (e) => {
@@ -325,7 +329,7 @@ document.addEventListener("DOMContentLoaded", () => {
         UI.showToast("Saved to your Bhubaneswar list!", "success");
       }
       saveFavoritesToStorage();
-      loadVenues();
+      renderVenueCards(currentPlaces);
     }
   });
 

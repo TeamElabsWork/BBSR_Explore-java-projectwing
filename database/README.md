@@ -1,11 +1,22 @@
+
 # Database — BBSR-explore
 
-This directory contains SQL schema definitions, versioned database
-migrations, and database documentation for **BBSR-explore**.
+This directory contains MySQL schema definitions, versioned database
+migrations, seed scripts, verification queries, and database
+documentation for **BBSR-explore**.
 
 > **Status: Persistence layer implemented and tested.**
-> MySQL schema, Flyway migrations, JPA entities, and Spring Data JPA
-> repositories have been implemented successfully.
+> The initial 11-table MySQL schema, role seed script, verification
+> queries, Flyway migrations, JPA entities, and Spring Data JPA
+> repositories are in place. Full Bhubaneswar venue seed data
+> is pending under Issue #8.
+
+---
+
+## Documentation
+
+- [Entity-Relationship Diagram](../docs/er-diagram.md)
+- [Database Schema Specification](../docs/schema-specification.md)
 
 ---
 
@@ -20,6 +31,18 @@ migrations, and database documentation for **BBSR-explore**.
 | JUnit 5 | Automated repository testing |
 | H2 | In-memory database for application context testing |
 | Maven | Dependency management, testing, and build automation |
+
+---
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `schema.sql` | Reference schema containing all 11 core tables, constraints, and indexes |
+| `seed.sql` | Seeds default ADMIN and USER roles (venue/category seed data pending Issue #8) |
+| `test_queries.sql` | Verification queries for table structures, joins, and budget filtering |
+| `migrations/V1__initial_schema.sql` | Initial versioned Flyway migration |
+| `README.md` | Database setup and testing documentation |
 
 ---
 
@@ -53,23 +76,22 @@ database/
 ├── migrations/
 │   └── V1__initial_schema.sql
 ├── schema.sql
+├── seed.sql
+├── test_queries.sql
 └── README.md
 ```
-
-- `schema.sql`: Reference SQL database schema.
-- `migrations/`: Versioned Flyway migration scripts.
-- `V1__initial_schema.sql`: Initial migration containing all 11 tables
-  and their constraints.
-- `README.md`: Database setup and testing documentation.
 
 ---
 
 ## Prerequisites
 
 - Java 25
-- MySQL Server
-- MySQL Workbench, DBeaver, or MySQL CLI
-- Maven Wrapper provided in the backend directory
+- MySQL Server — A locally running instance.
+- MySQL Workbench, DBeaver, or MySQL CLI.
+- Maven Wrapper provided in the backend directory.
+- Local database credentials configured via environment variables
+  or gitignored configuration files.
+- Refer to `backend/.env.example` for configuration guidance.
 
 ---
 
@@ -83,7 +105,11 @@ Execute the following SQL command in MySQL:
 CREATE DATABASE IF NOT EXISTS bbsr_explore;
 ```
 
-Flyway creates the required tables automatically when the backend starts.
+For a fresh installation, allow Flyway to create the tables.
+Do not manually execute `schema.sql` before the initial migration.
+
+Existing databases created manually require a reviewed Flyway
+baseline or migration strategy before enabling migrations.
 
 ### 2. Configure environment variables
 
@@ -97,7 +123,7 @@ $env:DB_PASSWORD=[System.Net.NetworkCredential]::new("", (Read-Host "MySQL passw
 
 Use the appropriate credentials for your local MySQL installation.
 
-Never commit actual database passwords or other sensitive credentials.
+Never commit actual database passwords or sensitive credentials.
 
 ### 3. Start the backend
 
@@ -108,6 +134,14 @@ Never commit actual database passwords or other sensitive credentials.
 Flyway automatically executes pending migrations during startup.
 
 Hibernate validates the database schema against the JPA entities.
+
+### 4. Seed default roles
+
+After the database migration completes, the existing `seed.sql`
+script can be executed against the application database to
+populate the default ADMIN and USER roles.
+
+Full venue and category seed data remains pending under Issue #8.
 
 ---
 
@@ -121,10 +155,11 @@ spring.flyway.locations=classpath:db/migration
 spring.jpa.hibernate.ddl-auto=validate
 ```
 
-Maven copies the migration scripts from `database/migrations`
+Maven copies migration scripts from `database/migrations`
 into the backend classpath.
 
-Flyway maintains migration history in the `flyway_schema_history` table.
+Flyway maintains migration history in the
+`flyway_schema_history` table.
 
 To verify migration execution:
 
@@ -137,8 +172,12 @@ SELECT version, description, script, success
 FROM flyway_schema_history;
 ```
 
+Additional database verification queries are available in
+`test_queries.sql`.
+
 Do not modify an already applied migration script.
-Future schema changes should use new versioned migrations, such as:
+
+Future schema changes should use new versioned migrations:
 
 ```text
 V2__add_new_fields.sql
@@ -160,8 +199,8 @@ backend/src/main/java/com/bbsrexplore/
 All 11 database entities have corresponding JPA entity classes
 and Spring Data JPA repositories.
 
-Each repository extends `JpaRepository` to provide standard CRUD
-operations.
+Each repository extends `JpaRepository` to provide standard
+CRUD operations.
 
 ---
 
@@ -188,6 +227,8 @@ CREATE DATABASE IF NOT EXISTS bbsr_explore_test;
 ```
 
 ### 2. Configure the test environment
+
+From PowerShell, inside the backend directory:
 
 ```powershell
 $env:RUN_MYSQL_TESTS="true"
@@ -217,6 +258,9 @@ after execution.
 
 ## Verified Test Results
 
+The following results were verified during the initial
+persistence-layer implementation for Issue #7.
+
 | Verification | Result |
 |---|---|
 | Initial migration on an empty MySQL database | Passed |
@@ -234,7 +278,7 @@ after execution.
 
 ## Future Improvements
 
-- Verified Bhubaneswar venue seed data
+- Verified Bhubaneswar venue seed data (Issue #8)
 - Additional repository query methods
 - Service-layer integration
 - Database performance optimization
