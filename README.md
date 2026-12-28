@@ -346,10 +346,33 @@ Application build files (`backend/pom.xml`, database migrations, and `frontend/i
 
 ## 17. API Documentation
 
-REST API endpoints are **not yet implemented**. Once Module 1 (Backend Standards) is completed, interactive API documentation will be exposed via **Swagger / OpenAPI** and documented under `docs/` and `backend/README.md`.
+The backend exposes REST APIs documented through **Swagger / OpenAPI**.
 
----
+### Favorites
 
+All endpoints require authentication.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/favorites/{placeId}` | Add a place to the authenticated user's favorites. |
+| GET | `/api/v1/favorites` | Retrieve the authenticated user's active favorite places. |
+| DELETE | `/api/v1/favorites/{placeId}` | Remove a place from the authenticated user's favorites. |
+
+Adding a favorite also records a `SAVED` recommendation interaction when interaction tracking is enabled.
+
+### Recommendation Interactions
+
+All endpoints require authentication.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/recommendations/interactions` | Record `ACCEPTED` or `REJECTED` feedback for a place recommendation. |
+
+The request accepts a place ID, interaction type, and optional recommendation source. Duplicate interactions of the same type for the same user and place within 24 hours are ignored.
+
+Recommendation interaction tracking respects the user's `track_recommendation_interactions` preference. When disabled, interaction records are not stored.
+
+Interactive endpoint documentation is available through Swagger / OpenAPI.
 ## 18. Git and GitHub Collaboration Workflow
 
 1. Pick an unblocked GitHub Issue from the active backlog (do not start untracked work).
