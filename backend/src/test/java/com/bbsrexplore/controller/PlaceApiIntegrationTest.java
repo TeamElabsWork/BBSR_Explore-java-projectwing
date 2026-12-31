@@ -357,5 +357,3 @@ class PlaceApiIntegrationTest {
                 .andExpect(jsonPath("$.data[1].placeCount").value(2));
     }
 }
-
-
