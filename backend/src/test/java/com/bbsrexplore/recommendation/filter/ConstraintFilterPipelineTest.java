@@ -1,5 +1,5 @@
 package com.bbsrexplore.recommendation.filter;
-import com.bbsrexplore.dto.RecommendationRequest;
+import com.bbsrexplore.dto.HardConstraintRequest;
 import com.bbsrexplore.entity.Category;
 import com.bbsrexplore.entity.Place;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -20,8 +20,8 @@ class ConstraintFilterPipelineTest {
                     new OpeningHoursFilter(new ObjectMapper()),
                     new MandatoryPreferencesFilter()
             ));
-    private RecommendationRequest createRequest() {
-        return new RecommendationRequest(
+    private HardConstraintRequest createRequest() {
+        return new HardConstraintRequest(
                 new BigDecimal("500"),
                 new BigDecimal("10"),
                 new BigDecimal("20.2961"),

@@ -1,5 +1,5 @@
 package com.bbsrexplore.recommendation.filter;
-import com.bbsrexplore.dto.RecommendationRequest;
+import com.bbsrexplore.dto.HardConstraintRequest;
 import com.bbsrexplore.entity.Place;
 import com.bbsrexplore.entity.Category;
 import org.junit.jupiter.api.Test;
@@ -9,8 +9,8 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 class CategoryFilterTest {
     private final CategoryFilter filter = new CategoryFilter();
-    private RecommendationRequest createRequest(Set<Integer> categories) {
-        return new RecommendationRequest(
+    private HardConstraintRequest createRequest(Set<Integer> categories) {
+        return new HardConstraintRequest(
                 new BigDecimal("500"),
                 new BigDecimal("10"),
                 new BigDecimal("20.2961"),

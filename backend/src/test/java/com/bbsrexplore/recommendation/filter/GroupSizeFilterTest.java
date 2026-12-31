@@ -1,5 +1,5 @@
 package com.bbsrexplore.recommendation.filter;
-import com.bbsrexplore.dto.RecommendationRequest;
+import com.bbsrexplore.dto.HardConstraintRequest;
 import com.bbsrexplore.entity.Place;
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
@@ -8,8 +8,8 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 class GroupSizeFilterTest {
     private final GroupSizeFilter filter = new GroupSizeFilter();
-    private RecommendationRequest createRequest() {
-        return new RecommendationRequest(
+    private HardConstraintRequest createRequest() {
+        return new HardConstraintRequest(
                 new BigDecimal("500"),
                 new BigDecimal("10"),
                 new BigDecimal("20.2961"),

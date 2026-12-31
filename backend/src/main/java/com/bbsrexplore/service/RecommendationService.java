@@ -1,5 +1,5 @@
 package com.bbsrexplore.service;
-import com.bbsrexplore.dto.RecommendationRequest;
+import com.bbsrexplore.dto.HardConstraintRequest;
 import com.bbsrexplore.entity.Place;
 import com.bbsrexplore.entity.UserProfileSettings;
 import com.bbsrexplore.repository.PlaceRepository;
@@ -30,29 +30,29 @@ public class RecommendationService {
     }
     @Transactional(readOnly = true)
     public List<Place> getEligiblePlaces(
-            @NotNull @Valid RecommendationRequest request) {
+            @NotNull @Valid HardConstraintRequest request) {
         return filterPlaces(request);
     }
     @Transactional(readOnly = true)
     public List<Place> getEligiblePlacesForUser(
             @NotNull @Positive Long userId,
-            @NotNull @Valid RecommendationRequest request) {
-        RecommendationRequest effectiveRequest = profileRepository
+            @NotNull @Valid HardConstraintRequest request) {
+        HardConstraintRequest effectiveRequest = profileRepository
                 .findById(userId)
                 .map(profile -> mergePreferences(request, profile))
                 .orElse(request);
         return filterPlaces(effectiveRequest);
     }
-    private List<Place> filterPlaces(RecommendationRequest request) {
+    private List<Place> filterPlaces(HardConstraintRequest request) {
         List<Place> activePlaces = placeRepository
                 .findByActiveTrue(Pageable.unpaged())
                 .getContent();
         return filterPipeline.filter(activePlaces, request);
     }
-    private RecommendationRequest mergePreferences(
-            RecommendationRequest request,
+    private HardConstraintRequest mergePreferences(
+            HardConstraintRequest request,
             UserProfileSettings profile) {
-        return new RecommendationRequest(
+        return new HardConstraintRequest(
                 stricterLimit(request.budgetMax(),
                         profile.getBudgetMax()),
                 stricterLimit(request.maxDistanceKm(),

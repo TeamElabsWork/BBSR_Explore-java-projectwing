@@ -1,5 +1,5 @@
 package com.bbsrexplore.recommendation.filter;
-import com.bbsrexplore.dto.RecommendationRequest;
+import com.bbsrexplore.dto.HardConstraintRequest;
 import com.bbsrexplore.entity.Place;
 import org.springframework.stereotype.Component;
 import java.util.List;
@@ -11,7 +11,7 @@ public class ConstraintFilterPipeline {
     }
     public List<Place> filter(
             List<Place> places,
-            RecommendationRequest request) {
+            HardConstraintRequest request) {
         return places.stream()
                 .filter(place -> Boolean.TRUE.equals(place.getActive()))
                 .filter(place -> filters.stream()

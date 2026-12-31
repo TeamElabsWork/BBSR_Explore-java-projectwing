@@ -1,5 +1,5 @@
 package com.bbsrexplore.recommendation.filter;
-import com.bbsrexplore.dto.RecommendationRequest;
+import com.bbsrexplore.dto.HardConstraintRequest;
 import com.bbsrexplore.entity.Place;
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
@@ -9,11 +9,11 @@ import static org.junit.jupiter.api.Assertions.*;
 class MandatoryPreferencesFilterTest {
     private final MandatoryPreferencesFilter filter =
             new MandatoryPreferencesFilter();
-    private RecommendationRequest createRequest(
+    private HardConstraintRequest createRequest(
             boolean accessibility,
             boolean parking,
             boolean restroom) {
-        return new RecommendationRequest(
+        return new HardConstraintRequest(
                 new BigDecimal("500"),
                 new BigDecimal("10"),
                 new BigDecimal("20.2961"),

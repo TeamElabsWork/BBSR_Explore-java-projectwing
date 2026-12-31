@@ -1,5 +1,5 @@
 package com.bbsrexplore.recommendation.filter;
-import com.bbsrexplore.dto.RecommendationRequest;
+import com.bbsrexplore.dto.HardConstraintRequest;
 import com.bbsrexplore.entity.Place;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -16,7 +16,7 @@ public class OpeningHoursFilter implements ConstraintFilter {
         this.objectMapper = objectMapper;
     }
     @Override
-    public boolean matches(Place place, RecommendationRequest request) {
+    public boolean matches(Place place, HardConstraintRequest request) {
         if (place.getOpeningHours() == null
                 || place.getOpeningHours().isBlank()
                 || place.getEstimatedVisitDurationMinutes() == null

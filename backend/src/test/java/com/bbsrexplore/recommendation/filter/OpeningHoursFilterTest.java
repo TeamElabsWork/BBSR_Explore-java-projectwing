@@ -1,5 +1,5 @@
 package com.bbsrexplore.recommendation.filter;
-import com.bbsrexplore.dto.RecommendationRequest;
+import com.bbsrexplore.dto.HardConstraintRequest;
 import com.bbsrexplore.entity.Place;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -11,15 +11,15 @@ class OpeningHoursFilterTest {
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final OpeningHoursFilter filter =
             new OpeningHoursFilter(objectMapper);
-    private RecommendationRequest createRequest() {
+    private HardConstraintRequest createRequest() {
         return createRequest(
                 LocalDateTime.of(2027, 1, 1, 10, 0),
                 LocalDateTime.of(2027, 1, 1, 12, 0)
         );
     }
-    private RecommendationRequest createRequest(
+    private HardConstraintRequest createRequest(
             LocalDateTime from, LocalDateTime until) {
-        return new RecommendationRequest(
+        return new HardConstraintRequest(
                 new BigDecimal("500"),
                 new BigDecimal("10"),
                 new BigDecimal("20.2961"),
@@ -95,7 +95,7 @@ class OpeningHoursFilterTest {
     void shouldHandleOvernightOpeningHours() {
         Place place = createPlace(
                 "{\"friday\":\"22:00-02:00\"}", 60);
-        RecommendationRequest request = createRequest(
+        HardConstraintRequest request = createRequest(
                 LocalDateTime.of(2027, 1, 2, 0, 0),
                 LocalDateTime.of(2027, 1, 2, 1, 0)
         );

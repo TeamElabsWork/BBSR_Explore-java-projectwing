@@ -1,5 +1,5 @@
 package com.bbsrexplore.service;
-import com.bbsrexplore.dto.RecommendationRequest;
+import com.bbsrexplore.dto.HardConstraintRequest;
 import com.bbsrexplore.entity.Place;
 import com.bbsrexplore.entity.UserProfileSettings;
 import com.bbsrexplore.repository.PlaceRepository;
@@ -34,8 +34,8 @@ class RecommendationServiceTest {
                 profileRepository
         );
     }
-    private RecommendationRequest createRequest() {
-        return new RecommendationRequest(
+    private HardConstraintRequest createRequest() {
+        return new HardConstraintRequest(
                 new BigDecimal("500"),
                 new BigDecimal("10"),
                 new BigDecimal("20.2961"),
@@ -51,7 +51,7 @@ class RecommendationServiceTest {
     }
     @Test
     void shouldRetrieveActivePlacesAndApplyFilters() {
-        RecommendationRequest request = createRequest();
+        HardConstraintRequest request = createRequest();
         Place first = new Place();
         Place second = new Place();
         List<Place> places = List.of(first, second);
@@ -69,7 +69,7 @@ class RecommendationServiceTest {
     }
     @Test
     void shouldReturnEmptyListWhenNoPlacesExist() {
-        RecommendationRequest request = createRequest();
+        HardConstraintRequest request = createRequest();
         when(placeRepository.findByActiveTrue(Pageable.unpaged()))
                 .thenReturn(new PageImpl<>(List.of()));
         when(filterPipeline.filter(List.of(), request))
@@ -78,7 +78,7 @@ class RecommendationServiceTest {
     }
     @Test
     void shouldReturnEmptyListWhenAllPlacesAreFilteredOut() {
-        RecommendationRequest request = createRequest();
+        HardConstraintRequest request = createRequest();
         List<Place> places = List.of(new Place());
         when(placeRepository.findByActiveTrue(Pageable.unpaged()))
                 .thenReturn(new PageImpl<>(places));
@@ -88,7 +88,7 @@ class RecommendationServiceTest {
     }
     @Test
     void shouldApplyStricterSavedPreferences() {
-        RecommendationRequest request = createRequest();
+        HardConstraintRequest request = createRequest();
         UserProfileSettings profile =
                 mock(UserProfileSettings.class);
         when(profile.getBudgetMax())
@@ -104,10 +104,10 @@ class RecommendationServiceTest {
         when(filterPipeline.filter(anyList(), any()))
                 .thenReturn(List.of());
         service.getEligiblePlacesForUser(1L, request);
-        ArgumentCaptor<RecommendationRequest> captor =
-                ArgumentCaptor.forClass(RecommendationRequest.class);
+        ArgumentCaptor<HardConstraintRequest> captor =
+                ArgumentCaptor.forClass(HardConstraintRequest.class);
         verify(filterPipeline).filter(anyList(), captor.capture());
-        RecommendationRequest effectiveRequest = captor.getValue();
+        HardConstraintRequest effectiveRequest = captor.getValue();
         assertEquals(new BigDecimal("300"),
                 effectiveRequest.budgetMax());
         assertEquals(new BigDecimal("5"),
@@ -124,7 +124,7 @@ class RecommendationServiceTest {
     }
     @Test
     void shouldKeepStricterRequestLimits() {
-        RecommendationRequest request = createRequest();
+        HardConstraintRequest request = createRequest();
         UserProfileSettings profile =
                 mock(UserProfileSettings.class);
         when(profile.getBudgetMax())
@@ -138,8 +138,8 @@ class RecommendationServiceTest {
         when(filterPipeline.filter(anyList(), any()))
                 .thenReturn(List.of());
         service.getEligiblePlacesForUser(1L, request);
-        ArgumentCaptor<RecommendationRequest> captor =
-                ArgumentCaptor.forClass(RecommendationRequest.class);
+        ArgumentCaptor<HardConstraintRequest> captor =
+                ArgumentCaptor.forClass(HardConstraintRequest.class);
         verify(filterPipeline).filter(anyList(), captor.capture());
         assertEquals(new BigDecimal("500"),
                 captor.getValue().budgetMax());
@@ -148,7 +148,7 @@ class RecommendationServiceTest {
     }
     @Test
     void shouldUseOriginalRequestWhenProfileDoesNotExist() {
-        RecommendationRequest request = createRequest();
+        HardConstraintRequest request = createRequest();
         when(profileRepository.findById(1L))
                 .thenReturn(Optional.empty());
         when(placeRepository.findByActiveTrue(Pageable.unpaged()))
@@ -160,7 +160,7 @@ class RecommendationServiceTest {
     }
     @Test
     void shouldKeepRequestLimitsWhenSavedLimitsAreNull() {
-        RecommendationRequest request = createRequest();
+        HardConstraintRequest request = createRequest();
         UserProfileSettings profile =
                 mock(UserProfileSettings.class);
         when(profileRepository.findById(1L))
@@ -170,8 +170,8 @@ class RecommendationServiceTest {
         when(filterPipeline.filter(anyList(), any()))
                 .thenReturn(List.of());
         service.getEligiblePlacesForUser(1L, request);
-        ArgumentCaptor<RecommendationRequest> captor =
-                ArgumentCaptor.forClass(RecommendationRequest.class);
+        ArgumentCaptor<HardConstraintRequest> captor =
+                ArgumentCaptor.forClass(HardConstraintRequest.class);
         verify(filterPipeline).filter(anyList(), captor.capture());
         assertEquals(request.budgetMax(),
                 captor.getValue().budgetMax());

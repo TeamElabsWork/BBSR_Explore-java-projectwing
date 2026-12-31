@@ -1,4 +1,4 @@
-# Recommendation Engine — Stage 1
+# Recommendation Engine - Stage 1
 ## Overview
 Stage 1 implements mandatory hard-constraint filtering for
 the BBSR Explore recommendation engine.
@@ -7,7 +7,7 @@ ranking. Only venues satisfying all mandatory constraints
 are returned for subsequent recommendation stages.
 ## Architecture
 The implementation consists of:
-- RecommendationRequest
+- HardConstraintRequest
 - ConstraintFilter interface
 - Seven individual constraint filters
 - ConstraintFilterPipeline
@@ -32,6 +32,9 @@ returned.
 | MandatoryPreferencesFilter | Enforces required accessibility, parking and restroom availability. |
 Inactive venues are excluded by the filter pipeline.
 ## Recommendation Request
+
+HardConstraintRequest is the internal DTO for mandatory filtering. The upstream RecommendationRequest DTO is preserved for LLM-based constraint extraction. Mapping between these DTOs is part of future API integration.
+
 | Field | Validation |
 |---|---|
 | budgetMax | Required, non-negative |
@@ -58,7 +61,7 @@ Saved category preferences are not automatically treated
 as mandatory category constraints.
 ## Database Migration
 Migration file:
-`database/migrations/V3__add_place_recommendation_fields.sql`
+`database/migrations/V5__add_place_recommendation_fields.sql`
 The migration adds the following columns to the places table:
 | Column | Type | Nullable |
 |---|---|---|
@@ -91,18 +94,17 @@ The implementation includes 85 new unit tests.
 | MandatoryPreferencesFilterTest | 10 |
 | ConstraintFilterPipelineTest | 14 |
 | RecommendationServiceTest | 7 |
-| RecommendationRequestTest | 13 |
+| HardConstraintRequestTest | 13 |
 | Total | 85 |
 ### Full Project Test Results
-- Tests run: 149
+- Tests run: 223
 - Failures: 0
 - Errors: 0
 - Skipped: 0
 - Build status: SUCCESS
 MySQL integration tests were enabled using the
 RUN_MYSQL_TESTS environment variable.
-Flyway migrations V1, V2 and V3 were verified successfully
-on the existing MySQL test database.
+After upstream integration, all five Flyway migrations (V1-V5) were successfully applied and verified on a fresh MySQL test database. All 223 tests passed, including MySQL integration tests.
 ### Running Tests
 From the backend directory on Windows:
 ```powershell
@@ -126,7 +128,7 @@ Use a separate test database. Do not commit credentials.
   the same local time zone.
 - Separate opening intervals are not merged.
 - The 100 km distance limit is an implementation decision.
-- Fresh empty-database migration testing remains pending.
+- Fresh empty-database migration testing completed successfully for V1-V5.
 - Future authenticated API integration must obtain the
   user ID from the authenticated identity.
 ## Future Scope

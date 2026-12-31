@@ -1,11 +1,11 @@
 package com.bbsrexplore.recommendation.filter;
-import com.bbsrexplore.dto.RecommendationRequest;
+import com.bbsrexplore.dto.HardConstraintRequest;
 import com.bbsrexplore.entity.Place;
 import org.springframework.stereotype.Component;
 @Component
 public class CategoryFilter implements ConstraintFilter {
     @Override
-    public boolean matches(Place place, RecommendationRequest request) {
+    public boolean matches(Place place, HardConstraintRequest request) {
         if (request.requiredCategoryIds() == null
                 || request.requiredCategoryIds().isEmpty()) {
             return true;

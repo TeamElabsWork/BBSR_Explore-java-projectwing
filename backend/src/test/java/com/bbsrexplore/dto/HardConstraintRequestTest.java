@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
-class RecommendationRequestTest {
+class HardConstraintRequestTest {
     private static ValidatorFactory factory;
     private static Validator validator;
     @BeforeAll
@@ -21,7 +21,7 @@ class RecommendationRequestTest {
     static void tearDown() {
         factory.close();
     }
-    private RecommendationRequest createRequest(
+    private HardConstraintRequest createRequest(
             BigDecimal budget,
             BigDecimal distance,
             BigDecimal latitude,
@@ -29,7 +29,7 @@ class RecommendationRequestTest {
             Integer groupSize,
             LocalDateTime from,
             LocalDateTime until) {
-        return new RecommendationRequest(
+        return new HardConstraintRequest(
                 budget,
                 distance,
                 latitude,
@@ -47,7 +47,7 @@ class RecommendationRequestTest {
             LocalDateTime.of(2027, 1, 1, 10, 0);
     private final LocalDateTime until =
             LocalDateTime.of(2027, 1, 1, 12, 0);
-    private RecommendationRequest standardRequest(
+    private HardConstraintRequest standardRequest(
             String budget,
             String distance,
             String latitude,
@@ -64,7 +64,7 @@ class RecommendationRequestTest {
         );
     }
     private void assertInvalid(
-            RecommendationRequest request,
+            HardConstraintRequest request,
             String property) {
 
         assertTrue(validator.validate(request)
@@ -137,7 +137,7 @@ class RecommendationRequestTest {
     }
     @Test
     void shouldRejectReversedTimeWindow() {
-        RecommendationRequest request = createRequest(
+        HardConstraintRequest request = createRequest(
                 new BigDecimal("500"),
                 new BigDecimal("10"),
                 new BigDecimal("20.2961"),
@@ -150,7 +150,7 @@ class RecommendationRequestTest {
     }
     @Test
     void shouldRejectEqualStartAndEndTime() {
-        RecommendationRequest request = createRequest(
+        HardConstraintRequest request = createRequest(
                 new BigDecimal("500"),
                 new BigDecimal("10"),
                 new BigDecimal("20.2961"),
@@ -163,7 +163,7 @@ class RecommendationRequestTest {
     }
     @Test
     void shouldRejectMissingRequiredFields() {
-        RecommendationRequest request = createRequest(
+        HardConstraintRequest request = createRequest(
                 null, null, null, null,
                 null, null, null
         );

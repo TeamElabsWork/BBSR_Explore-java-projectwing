@@ -1,12 +1,12 @@
 package com.bbsrexplore.recommendation.filter;
-import com.bbsrexplore.dto.RecommendationRequest;
+import com.bbsrexplore.dto.HardConstraintRequest;
 import com.bbsrexplore.entity.Place;
 import org.springframework.stereotype.Component;
 import java.time.Duration;
 @Component
 public class TimeWindowFilter implements ConstraintFilter {
     @Override
-    public boolean matches(Place place, RecommendationRequest request) {
+    public boolean matches(Place place, HardConstraintRequest request) {
         if (place.getEstimatedVisitDurationMinutes() == null
                 || place.getEstimatedVisitDurationMinutes() <= 0
                 || request.availableFrom() == null
